@@ -2,8 +2,41 @@ package treeblood
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 )
+
+// entityRef matches a character reference that the code itself writes, such as
+// &lt; or &OverBrace;. It is kept as it is; every other & is text.
+var entityRef = regexp.MustCompile(`^&(#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);`)
+
+// escapeXML makes s fit in an XML text or attribute value: a bare & or < or >
+// or " is written as a reference, and characters that XML cannot hold (NUL and
+// other controls, bytes that are not UTF-8) are dropped. References that the
+// converter wrote on purpose are kept.
+func escapeXML(s string) string {
+	var sb strings.Builder
+	for i, r := range s {
+		switch {
+		case r == '&':
+			if entityRef.MatchString(s[i:]) {
+				sb.WriteByte('&')
+			} else {
+				sb.WriteString("&amp;")
+			}
+		case r == '<':
+			sb.WriteString("&lt;")
+		case r == '>':
+			sb.WriteString("&gt;")
+		case r == '"':
+			sb.WriteString("&quot;")
+		case r == '\uFFFD', r < 0x20 && r != '\t' && r != '\n' && r != '\r':
+		default:
+			sb.WriteRune(r)
+		}
+	}
+	return sb.String()
+}
 
 // An MMLNode is the representation of a MathML tag or tree.
 type MMLNode struct {
@@ -161,7 +194,7 @@ func (n *MMLNode) Write(w *strings.Builder, indent int) {
 		w.WriteRune(' ')
 		w.WriteString(key)
 		w.WriteString(`="`)
-		w.WriteString(val)
+		w.WriteString(escapeXML(val))
 		w.WriteRune('"')
 	}
 	if len(n.CSS) > 0 {
@@ -169,7 +202,7 @@ func (n *MMLNode) Write(w *strings.Builder, indent int) {
 		for key, val := range n.CSS {
 			w.WriteString(key)
 			w.WriteRune(':')
-			w.WriteString(val)
+			w.WriteString(escapeXML(val))
 			w.WriteRune(';')
 		}
 		w.WriteRune('"')
@@ -177,7 +210,7 @@ func (n *MMLNode) Write(w *strings.Builder, indent int) {
 	w.WriteRune('>')
 	if !self_closing_tags[tag] {
 		if len(n.Children) == 0 {
-			w.WriteString(n.Text)
+			w.WriteString(escapeXML(n.Text))
 		} else {
 			nextIndent := indent
 			if indent >= 0 {

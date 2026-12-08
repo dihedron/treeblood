@@ -414,7 +414,12 @@ func (b *TokenBuffer) GetUntil(f func(Token) bool) *TokenBuffer {
 
 func (b *TokenBuffer) GetNextN(n int, skipWhitespace ...bool) (*TokenBuffer, error) {
 	if b.idx+n > len(b.Expr) {
-		return NewTokenBuffer(b.Expr[b.idx:len(b.Expr)]), &TokenBufferErr{tbEndErr, ErrTokenBufferEnd}
+		// The caller gets the rest and must not see it again: callers ignore
+		// the error, and a buffer that does not move loops for ever.
+		rest := NewTokenBuffer(b.Expr[min(b.idx, len(b.Expr)):])
+		b.jump = len(b.Expr) - b.idx
+		b.idx = len(b.Expr)
+		return rest, &TokenBufferErr{tbEndErr, ErrTokenBufferEnd}
 	}
 	for b.idx < len(b.Expr) && b.Expr[b.idx].Kind&tokComment > 0 {
 		b.idx++
@@ -462,7 +467,7 @@ func stringifyTokensHtml(toks []Token) string {
 	var sb strings.Builder
 	for _, t := range toks {
 		if t.Value == " " {
-			sb.WriteString("&nbsp;")
+			sb.WriteString("&#160;")
 		} else {
 			sb.WriteString(t.Value)
 		}

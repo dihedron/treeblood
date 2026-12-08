@@ -83,7 +83,18 @@ func (pitz *Pitziil) OriginalString(b *TokenBuffer) string {
 }
 
 // Parse a list of TeX tokens into a MathML node tree
+// maxParseDepth is the deepest nesting of groups, fractions and environments
+// ParseTex follows. Deeper input is cut off with an <merror>: the output
+// indents by depth, so it grows with the square of it, and the Go stack with
+// its depth.
+const maxParseDepth = 256
+
 func (pitz *Pitziil) ParseTex(b *TokenBuffer, context parseContext, parent ...*MMLNode) *MMLNode {
+	pitz.depth++
+	defer func() { pitz.depth-- }()
+	if pitz.depth > maxParseDepth {
+		return NewMMLNode("merror", "nesting too deep")
+	}
 	var node *MMLNode
 	siblings := make([]*MMLNode, 0)
 	var optionString string

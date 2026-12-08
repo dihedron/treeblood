@@ -188,10 +188,10 @@ func cmd_underOverBrace(pitz *Pitziil, name string, star bool, ctx parseContext,
 	switch name {
 	case "overbrace":
 		n.Tag = "mover"
-		brace.Text = "&OverBrace;"
+		brace.Text = "&#x23DE;"
 	case "underbrace":
 		n.Tag = "munder"
-		brace.Text = "&UnderBrace;"
+		brace.Text = "&#x23DF;"
 	}
 	n.AppendChild(annotation, brace)
 	return n

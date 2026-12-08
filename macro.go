@@ -1,6 +1,7 @@
 package treeblood
 
 import (
+	"fmt"
 	"strconv"
 )
 
@@ -164,6 +165,10 @@ func PrepareMacros(macros map[string]string) map[string]Macro {
 	return flattened
 }
 
+// maxExpandedTokens bounds what macro expansion may produce: a macro that
+// calls two others that each call two more doubles the text at every level.
+const maxExpandedTokens = 1 << 18
+
 func ExpandMacros(toks []Token, macros map[string]Macro) ([]Token, error) {
 	has_unexpanded_macros := true
 	var result, temp []Token
@@ -187,6 +192,9 @@ func ExpandMacros(toks []Token, macros map[string]Macro) ([]Token, error) {
 					return nil, err
 				}
 				result = append(result, temp...)
+				if len(result) > maxExpandedTokens {
+					return nil, fmt.Errorf("macro expansion is longer than %d tokens", maxExpandedTokens)
+				}
 			} else {
 				result = append(result, t)
 				result[len(result)-1].MatchOffset = 0

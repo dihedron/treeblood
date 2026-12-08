@@ -30,8 +30,7 @@ func TexToMML(tex string, macros map[string]string, block, displaystyle bool) (r
 			if displaystyle {
 				ast.SetTrue("displaystyle")
 			}
-			fmt.Println(r)
-			fmt.Println(tex)
+			logger.Println(r)
 			ast.Write(&builder, 0)
 			result = builder.String()
 			err = fmt.Errorf("TreeBlood encountered an unexpected error while processing\n%s\n", tex)
@@ -73,7 +72,7 @@ func wrapInMathTag(mrow *MMLNode, tex string) *MMLNode {
 		semantics.AppendChild(mrow)
 		semantics.doPostProcess()
 	}
-	annotation := NewMMLNode("annotation", strings.ReplaceAll(tex, "<", "&lt;"))
+	annotation := NewMMLNode("annotation", tex)
 	annotation.SetAttr("encoding", "application/x-tex")
 	semantics.AppendChild(annotation)
 	return node
@@ -158,8 +157,7 @@ func (pitz *Pitziil) render(tex string, displaystyle bool) (result string, err e
 				ast.SetAttr("display", "inline")
 				ast.SetAttr("class", "math-textstyle")
 			}
-			fmt.Println(r)
-			fmt.Println(tex)
+			logger.Println(r)
 			ast.Write(&builder, indent)
 			result = builder.String()
 			err = fmt.Errorf("TreeBlood encountered an unexpected error")
@@ -226,7 +224,7 @@ func (pitz *Pitziil) wrapInMathTag(mrow *MMLNode, tex string) *MMLNode {
 			semantics.doPostProcess()
 		}
 	}
-	annotation := NewMMLNode("annotation", strings.ReplaceAll(tex, "<", "&lt;"))
+	annotation := NewMMLNode("annotation", tex)
 	annotation.SetAttr("encoding", "application/x-tex")
 	semantics.AppendChild(annotation)
 	return node
@@ -262,7 +260,7 @@ func (pitz *Pitziil) SemanticsOnly(tex string) (string, error) {
 			//fmt.Println(tex)
 			//ast.Write(&builder, 0)
 			//result = builder.String()
-			fmt.Printf("TreeBlood encountered an unexpected error while processing\n%s\n", tex)
+			logger.Printf("TreeBlood encountered an unexpected error while processing\n%s\n", tex)
 		}
 	}()
 	if err != nil {
