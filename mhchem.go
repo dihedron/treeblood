@@ -242,6 +242,7 @@ func (pitz *Pitziil) mhchem(b *TokenBuffer, ctx parseContext) ([]*MMLNode, error
 				)
 			} else {
 				flush(makeSymbol(symbolTable["cdot"], t, ctx))
+				state = chStart // a number after the dot is a coefficient: CuSO4*5H2O
 			}
 		case "#":
 			flush(NewMMLNode("mo", "≡"))
@@ -549,7 +550,7 @@ func (pitz *Pitziil) mhchem(b *TokenBuffer, ctx parseContext) ([]*MMLNode, error
 				continue
 			}
 			switch state {
-			case chStart:
+			case chStart, chCoef, chSubscript, chSuperscript, chScriptLetter, chSymbol: // never drop a number
 				x := NewMMLNode("mn", t.Value)
 				if next.Value == "/" {
 					b.GetNextToken()
