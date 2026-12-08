@@ -135,6 +135,8 @@ func cmd_cancel(pitz *Pitziil, name string, star bool, ctx parseContext, args []
 		notation = "downdiagonalstrike"
 	case "xcancel":
 		notation = "updiagonalstrike downdiagonalstrike"
+	case "boxed":
+		notation = "box"
 	}
 
 	n := NewMMLNode("menclose")

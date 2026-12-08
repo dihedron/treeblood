@@ -131,3 +131,10 @@ func TestSingleTokenArguments(t *testing.T) {
 	same(`\sqrt23`, `\sqrt{2}3`)
 	same(`\frac{12}{3}`, `\frac{12}{3}`)
 }
+
+func TestBoxedIsAnEnclosure(t *testing.T) {
+	out, err := treeblood.NewDocument(nil, false).TextStyle(`\boxed{E=mc^2}`)
+	if err != nil || !strings.Contains(out, `<menclose notation="box">`) || strings.Contains(out, "merror") {
+		t.Errorf("%v\n%s", err, out)
+	}
+}

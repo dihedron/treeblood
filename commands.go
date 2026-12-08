@@ -144,6 +144,7 @@ func init() {
 		"cancel":      {F: cmd_cancel, argc: 1, optc: 0},
 		"bcancel":     {F: cmd_cancel, argc: 1, optc: 0},
 		"xcancel":     {F: cmd_cancel, argc: 1, optc: 0},
+		"boxed":       {F: cmd_cancel, argc: 1, optc: 0},
 		"mathop":      {F: cmd_mathop, argc: 1, optc: 0},
 		"bmod":        {F: cmd_mod, argc: 1, optc: 0},
 		"pmod":        {F: cmd_mod, argc: 1, optc: 0},
