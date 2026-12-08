@@ -535,7 +535,7 @@ func (node *MMLNode) postProcessScripts() {
 			base = NewMMLNode("none")
 			skip-- // there is one less node to nillify
 		}
-		// munder and mover tags must be encapsulated in an mrow for firefox to correctly render strechy fences
+		// munder and mover tags must be encapsulated in an mrow for firefox to correctly render stretchy fences
 		// surrounding them.
 		needs_mrow := false
 		if hasBoth {
@@ -594,11 +594,11 @@ func (node *MMLNode) postProcessInfix() {
 			return frac
 		case "binom":
 			frac.SetAttr("linethickness", "0")
-			wrapper.AppendChild(strechyOP("("), frac, strechyOP(")"))
+			wrapper.AppendChild(stretchyOP("("), frac, stretchyOP(")"))
 		case "tbinom":
 			wrapper.SetFalse("displaystyle")
 			frac.SetAttr("linethickness", "0")
-			wrapper.AppendChild(strechyOP("("), frac, strechyOP(")"))
+			wrapper.AppendChild(stretchyOP("("), frac, stretchyOP(")"))
 		}
 		return wrapper
 	}

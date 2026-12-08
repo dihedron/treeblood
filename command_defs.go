@@ -275,11 +275,11 @@ func cmd_frac(pitz *Pitziil, name string, star bool, ctx parseContext, args []*T
 		return frac
 	case "binom":
 		frac.SetAttr("linethickness", "0")
-		wrapper.AppendChild(strechyOP("("), frac, strechyOP(")"))
+		wrapper.AppendChild(stretchyOP("("), frac, stretchyOP(")"))
 	case "tbinom":
 		wrapper.SetFalse("displaystyle")
 		frac.SetAttr("linethickness", "0")
-		wrapper.AppendChild(strechyOP("("), frac, strechyOP(")"))
+		wrapper.AppendChild(stretchyOP("("), frac, stretchyOP(")"))
 	}
 	return wrapper
 }

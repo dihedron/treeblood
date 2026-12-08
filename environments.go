@@ -208,9 +208,9 @@ func processTable(table *MMLNode) {
 	table.Children = rows
 }
 
-func strechyOP(c string) *MMLNode {
+func stretchyOP(c string) *MMLNode {
 	n := NewMMLNode("mo", c)
-	n.Attrib["strechy"] = "true"
+	n.Attrib["stretchy"] = "true"
 	n.Attrib["fence"] = "true"
 	return n
 }
@@ -266,22 +266,22 @@ func processEnv(node *MMLNode, env string, ctx parseContext) *MMLNode {
 	attrib := make(map[string]string)
 	switch env {
 	case "pmatrix", "pmatrix*":
-		left = strechyOP("(")
-		right = strechyOP(")")
+		left = stretchyOP("(")
+		right = stretchyOP(")")
 	case "bmatrix", "bmatrix*":
-		left = strechyOP("[")
-		right = strechyOP("]")
+		left = stretchyOP("[")
+		right = stretchyOP("]")
 	case "Bmatrix", "Bmatrix*":
-		left = strechyOP("{")
-		right = strechyOP("}")
+		left = stretchyOP("{")
+		right = stretchyOP("}")
 	case "vmatrix", "vmatrix*":
-		left = strechyOP("|")
-		right = strechyOP("|")
+		left = stretchyOP("|")
+		right = stretchyOP("|")
 	case "Vmatrix", "Vmatrix*":
-		left = strechyOP("‖")
-		right = strechyOP("‖")
+		left = stretchyOP("‖")
+		right = stretchyOP("‖")
 	case "cases":
-		left = strechyOP("{")
+		left = stretchyOP("{")
 		attrib["columnalign"] = "left"
 	case "align", "align*", "aligned":
 		attrib["displaystyle"] = "true"
