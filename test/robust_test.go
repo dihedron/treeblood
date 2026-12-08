@@ -3,6 +3,7 @@ package treeblood_test
 import (
 	"encoding/xml"
 	"io"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -108,4 +109,25 @@ func TestBadMacroArgumentDoesNotPrint(t *testing.T) {
 	if err == nil || !strings.Contains(out, "merror") {
 		t.Errorf("got %v, %q", err, out)
 	}
+}
+
+// TestSingleTokenArguments: TeX takes one token as an argument, so \frac12
+// is \frac{1}{2}, and a number that ends an argument list is not cut.
+func TestSingleTokenArguments(t *testing.T) {
+	p := treeblood.NewDocument(nil, false)
+	same := func(a, b string) {
+		t.Helper()
+		x, err1 := p.TextStyle(a)
+		y, err2 := p.TextStyle(b)
+		cut := regexp.MustCompile(`(?s)<annotation.*?</annotation>`) // the source differs
+		x, y = cut.ReplaceAllString(x, ""), cut.ReplaceAllString(y, "")
+		if err1 != nil || err2 != nil || compareXML(x, y) != nil || strings.Contains(x, "merror") {
+			t.Errorf("%s and %s differ:\n%s\n%s", a, b, x, y)
+		}
+	}
+	same(`\frac12`, `\frac{1}{2}`)
+	same(`\frac 12`, `\frac{1}{2}`)
+	same(`\frac1{2}`, `\frac{1}{2}`)
+	same(`\sqrt23`, `\sqrt{2}3`)
+	same(`\frac{12}{3}`, `\frac{12}{3}`)
 }

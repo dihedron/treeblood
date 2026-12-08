@@ -538,6 +538,7 @@ func (pitz *Pitziil) processCommandArgs(context parseContext, name string, star 
 		if err == nil {
 			args = append(args, arg)
 		} else if errors.Is(err, ErrTokenBufferSingle) {
+			b.splitNumber()
 			arg, err := b.GetNextN(1, true)
 			if err == nil {
 				args = append(args, arg)
@@ -807,4 +808,22 @@ func makeSubscript(base, radical *MMLNode) *MMLNode {
 	s := NewMMLNode("msub")
 	s.AppendChild(base, radical)
 	return s
+}
+
+// splitNumber makes the number that comes next a single digit when it has
+// several: TeX takes one token as an argument, so \frac12 is \frac{1}{2}, not
+// \frac{12} with an argument missing.
+func (b *TokenBuffer) splitNumber() {
+	tok, err := b.GetNextToken(true)
+	if err != nil {
+		return
+	}
+	i := b.idx - 1
+	b.Unget()
+	if tok.Kind&tokNumber == 0 || len(tok.Value) < 2 || strings.ContainsAny(tok.Value, ".,") {
+		return
+	}
+	rest := tok
+	tok.Value, rest.Value = tok.Value[:1], tok.Value[1:]
+	b.Expr = append(b.Expr[:i], append([]Token{tok, rest}, b.Expr[i+1:]...)...)
 }
